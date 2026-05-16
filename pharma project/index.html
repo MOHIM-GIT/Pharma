@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PharmaPlus – Your Trusted Pharmacy</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Link CSS File -->
+    <link rel="stylesheet" href="style.css">
+    <!-- Link JavaScript File -->
+    <script src="app.js"></script>
+</head>
+<body>
+
+<!-- ═══════════════════ NAVBAR ═══════════════════════════════════ -->
+<nav class="navbar" id="navbar">
+  <div class="nav-container">
+    <div class="nav-logo" onclick="navigate('home')">
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+        <rect width="32" height="32" rx="8" fill="#00897b"/>
+        <path d="M16 7v18M7 16h18" stroke="white" stroke-width="3.5" stroke-linecap="round"/>
+      </svg>
+      <span>Pharma<strong>Plus</strong></span>
+    </div>
+
+    <div class="nav-search" id="navSearch">
+      <i class="fas fa-search"></i>
+      <input type="text" id="globalSearch" placeholder="Search medicines, vitamins, baby care..." oninput="handleGlobalSearch(this.value)"/>
+      <div id="searchDropdown" class="search-dropdown hidden"></div>
+    </div>
+
+    <div class="nav-actions">
+      <button class="nav-btn" onclick="navigate('medicines')"><i class="fas fa-pills"></i><span>Medicines</span></button>
+      <button class="nav-btn" onclick="navigate('essentials')"><i class="fas fa-shopping-basket"></i><span>Essentials</span></button>
+      <button class="nav-btn cart-btn" onclick="navigate('cart')">
+        <i class="fas fa-shopping-cart"></i><span>Cart</span>
+        <span class="cart-badge" id="cartBadge" style="display:none">0</span>
+      </button>
+      <div class="nav-user" id="navUser">
+        <button class="btn-primary" onclick="navigate('login')">Login</button>
+      </div>
+    </div>
+    <button class="hamburger" onclick="toggleMenu()"><i class="fas fa-bars"></i></button>
+  </div>
+  <div class="mobile-menu" id="mobileMenu">
+    <a onclick="navigate('home');toggleMenu()"><i class="fas fa-home"></i> Home</a>
+    <a onclick="navigate('medicines');toggleMenu()"><i class="fas fa-pills"></i> Medicines</a>
+    <a onclick="navigate('essentials');toggleMenu()"><i class="fas fa-shopping-basket"></i> Essentials</a>
+    <a onclick="navigate('cart');toggleMenu()"><i class="fas fa-shopping-cart"></i> Cart</a>
+    <a onclick="navigate('orders');toggleMenu()"><i class="fas fa-box"></i> My Orders</a>
+  </div>
+</nav>
+
+<!-- Toast & Loader -->
+<div class="toast" id="toast"></div>
+<div class="page-loader" id="pageLoader"><div class="spinner"></div></div>
+
+<!-- ═══════════════════ HOME VIEW ═════════════════════════════════ -->
+<div id="view-home" class="view active">
+
+  <!-- ── Animated Hero Banner (Swapping) ─────────────────────── -->
+  <section class="hero-banner">
+    <!-- Slide 1: Family/Trust -->
+    <div class="banner-slide active" id="slide1">
+      <div class="banner-bg" style="background: linear-gradient(120deg, #004d40 0%, #00796b 55%, #009688 100%)"></div>
+      <div class="banner-content">
+        <div class="banner-text">
+          <div class="banner-tag"><i class="fas fa-shield-alt"></i> Trusted Since 2010</div>
+          <h1>Your Family's<br><span class="highlight">Health Guardian</span></h1>
+          <p>From baby care to senior wellness — all your healthcare needs delivered to your door in 60 minutes.</p>
+          <div class="banner-cta">
+            <button class="btn-white" onclick="navigate('medicines')"><i class="fas fa-pills"></i> Shop Medicines</button>
+            <button class="btn-outline-white" onclick="navigate('essentials')"><i class="fas fa-shopping-basket"></i> Essentials</button>
+          </div>
+          <div class="trust-badges">
+            <div class="trust-badge"><i class="fas fa-certificate"></i> 100% Genuine</div>
+            <div class="trust-badge"><i class="fas fa-truck"></i> 60-min Delivery</div>
+            <div class="trust-badge"><i class="fas fa-user-md"></i> Expert Advice</div>
+          </div>
+        </div>
+        <div class="banner-human">
+          <img src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=520&q=85&auto=format&fit=crop" alt="Friendly pharmacist ready to help" class="human-img"/>
+          <div class="human-bubble bubble-1"><i class="fas fa-star"></i> 4.9/5 rating</div>
+          <div class="human-bubble bubble-2"><i class="fas fa-check-circle"></i> 50,000+ customers</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 2: Baby Care -->
+    <div class="banner-slide" id="slide2">
+      <div class="banner-bg" style="background: linear-gradient(120deg, #1565c0 0%, #1976d2 55%, #42a5f5 100%)"></div>
+      <div class="banner-content">
+        <div class="banner-text">
+          <div class="banner-tag" style="border-color:rgba(255,255,255,0.4)"><i class="fas fa-baby"></i> Baby Care Special</div>
+          <h1>Everything for<br><span class="highlight" style="color:#ffcc02">Your Little One</span></h1>
+          <p>Diapers, baby food, health monitors — all premium baby care products at the best prices.</p>
+          <div class="banner-cta">
+            <button class="btn-white" onclick="filterEssentials('Baby Care')"><i class="fas fa-baby-carriage"></i> Shop Baby Care</button>
+            <button class="btn-outline-white" onclick="navigate('essentials')">View All Products</button>
+          </div>
+          <div class="trust-badges">
+            <div class="trust-badge"><i class="fas fa-leaf"></i> Safe & Natural</div>
+            <div class="trust-badge"><i class="fas fa-award"></i> Pediatrician Approved</div>
+          </div>
+        </div>
+        <div class="banner-human">
+          <img src="https://images.unsplash.com/photo-1555252333-9f8e92e65df9?w=520&q=85&auto=format&fit=crop" alt="Happy mother with baby" class="human-img"/>
+          <div class="human-bubble bubble-1"><i class="fas fa-heart"></i> Safe for babies</div>
+          <div class="human-bubble bubble-2"><i class="fas fa-shipping-fast"></i> Same day delivery</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 3: Nutrition & Wellness -->
+    <div class="banner-slide" id="slide3">
+      <div class="banner-bg" style="background: linear-gradient(120deg, #4a148c 0%, #6a1b9a 55%, #9c27b0 100%)"></div>
+      <div class="banner-content">
+        <div class="banner-text">
+          <div class="banner-tag" style="border-color:rgba(255,255,255,0.4)"><i class="fas fa-dumbbell"></i> Nutrition & Fitness</div>
+          <h1>Fuel Your<br><span class="highlight" style="color:#f0e68c">Active Lifestyle</span></h1>
+          <p>Premium protein supplements, vitamins, health drinks — everything for your wellness journey.</p>
+          <div class="banner-cta">
+            <button class="btn-white" onclick="filterEssentials('Nutrition')"><i class="fas fa-flask"></i> Shop Nutrition</button>
+            <button class="btn-outline-white" onclick="navigate('essentials')">View All</button>
+          </div>
+          <div class="trust-badges">
+            <div class="trust-badge"><i class="fas fa-microscope"></i> Lab Tested</div>
+            <div class="trust-badge"><i class="fas fa-tag"></i> Best Prices</div>
+          </div>
+        </div>
+        <div class="banner-human">
+          <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=520&q=85&auto=format&fit=crop" alt="Fit person with nutrition supplements" class="human-img"/>
+          <div class="human-bubble bubble-1"><i class="fas fa-fire"></i> Top sellers</div>
+          <div class="human-bubble bubble-2"><i class="fas fa-percent"></i> Up to 30% off</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 4: Senior Care / Medical Devices -->
+    <div class="banner-slide" id="slide4">
+      <div class="banner-bg" style="background: linear-gradient(120deg, #bf360c 0%, #d84315 55%, #ff5722 100%)"></div>
+      <div class="banner-content">
+        <div class="banner-text">
+          <div class="banner-tag" style="border-color:rgba(255,255,255,0.4)"><i class="fas fa-heartbeat"></i> Health Monitoring</div>
+          <h1>Monitor &<br><span class="highlight" style="color:#ffcc02">Stay Safe</span></h1>
+          <p>BP monitors, glucometers, pulse oximeters — get reliable medical devices for home health management.</p>
+          <div class="banner-cta">
+            <button class="btn-white" onclick="filterEssentials('Medical Devices')"><i class="fas fa-stethoscope"></i> Shop Devices</button>
+            <button class="btn-outline-white" onclick="navigate('essentials')">Browse All</button>
+          </div>
+          <div class="trust-badges">
+            <div class="trust-badge"><i class="fas fa-check"></i> CE Certified</div>
+            <div class="trust-badge"><i class="fas fa-undo"></i> Easy Returns</div>
+          </div>
+        </div>
+        <div class="banner-human">
+          <img src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=520&q=85&auto=format&fit=crop" alt="Doctor with medical equipment" class="human-img"/>
+          <div class="human-bubble bubble-1"><i class="fas fa-user-md"></i> Doctor trusted</div>
+          <div class="human-bubble bubble-2"><i class="fas fa-shield-alt"></i> Accurate results</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Banner Controls -->
+    <div class="banner-controls">
+      <button class="banner-prev" onclick="changeBannerSlide(-1)"><i class="fas fa-chevron-left"></i></button>
+      <div class="banner-dots" id="bannerDots">
+        <span class="dot active" onclick="goToSlide(0)"></span>
+        <span class="dot" onclick="goToSlide(1)"></span>
+        <span class="dot" onclick="goToSlide(2)"></span>
+        <span class="dot" onclick="goToSlide(3)"></span>
+      </div>
+      <button class="banner-next" onclick="changeBannerSlide(1)"><i class="fas fa-chevron-right"></i></button>
+    </div>
+  </section>
+
+  <!-- ── Quick Stats Bar ──────────────────────────────────────── -->
+  <div class="stats-bar">
+    <div class="container">
+      <div class="stats-bar-inner">
+        <div class="stat-item"><i class="fas fa-pills"></i><strong id="statMedicines">500+</strong><span>Medicines</span></div>
+        <div class="stat-divider"></div>
+        <div class="stat-item"><i class="fas fa-users"></i><strong>50,000+</strong><span>Happy Customers</span></div>
+        <div class="stat-divider"></div>
+        <div class="stat-item"><i class="fas fa-clock"></i><strong>60 min</strong><span>Express Delivery</span></div>
+        <div class="stat-divider"></div>
+        <div class="stat-item"><i class="fas fa-star"></i><strong>4.9/5</strong><span>Avg Rating</span></div>
+        <div class="stat-divider"></div>
+        <div class="stat-item"><i class="fas fa-phone-alt"></i><strong>24/7</strong><span>Expert Support</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Categories ───────────────────────────────────────────── -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">Shop by Category</h2>
+        <button class="btn-outline" onclick="navigate('medicines')">View All Medicines →</button>
+      </div>
+      <div class="categories-grid" id="categoriesGrid"></div>
+    </div>
+  </section>
+
+  <!-- ── Essential Commodities ─────────────────────────────────── -->
+  <section class="section bg-light">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title" style="margin-bottom:6px">Daily Essentials</h2>
+          <p style="color:var(--text-light)">Groceries, baby care, nutrition & more — all at your doorstep</p>
+        </div>
+        <button class="btn-outline" onclick="navigate('essentials')">Shop All →</button>
+      </div>
+      <!-- Category Tabs -->
+      <div class="ess-tabs" id="essentialsTabs">
+        <button class="ess-tab active" onclick="showEssentialTab('all', this)">All</button>
+        <button class="ess-tab" onclick="showEssentialTab('Baby Care', this)"><i class="fas fa-baby"></i> Baby Care</button>
+        <button class="ess-tab" onclick="showEssentialTab('Nutrition', this)"><i class="fas fa-dumbbell"></i> Nutrition</button>
+        <button class="ess-tab" onclick="showEssentialTab('Medical Devices', this)"><i class="fas fa-heartbeat"></i> Devices</button>
+        <button class="ess-tab" onclick="showEssentialTab('Personal Care', this)"><i class="fas fa-hand-sparkles"></i> Personal Care</button>
+        <button class="ess-tab" onclick="showEssentialTab('Food & Drinks', this)"><i class="fas fa-mug-hot"></i> Food & Drinks</button>
+      </div>
+      <div class="essentials-grid" id="essentialsHomeGrid"></div>
+    </div>
+  </section>
+
+  <!-- ── Featured Medicines ─────────────────────────────────────── -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">Popular Medicines</h2>
+        <button class="btn-outline" onclick="navigate('medicines')">View All →</button>
+      </div>
+      <div class="medicines-grid" id="featuredGrid"></div>
+    </div>
+  </section>
+
+  <!-- ── Testimonials ───────────────────────────────────────────── -->
+  <section class="section bg-light">
+    <div class="container">
+      <h2 class="section-title" style="text-align:center">What Our Customers Say</h2>
+      <div class="testimonials-grid">
+        <div class="testimonial-card">
+          <img src="https://images.unsplash.com/photo-1494790108755-2616b612b786?w=80&h=80&q=85&auto=format&fit=crop&crop=face" alt="Priya M." class="testimonial-avatar"/>
+          <div class="stars">★★★★★</div>
+          <p>"Got my mother's BP medicines delivered in 45 minutes! The pharmacist even called to confirm the prescription. Absolutely reliable service."</p>
+          <strong>Priya M.</strong><span>Mumbai</span>
+        </div>
+        <div class="testimonial-card">
+          <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&h=80&q=85&auto=format&fit=crop&crop=face" alt="Rajesh K." class="testimonial-avatar"/>
+          <div class="stars">★★★★★</div>
+          <p>"PharmaPlus saved me during a midnight emergency. Ordered baby fever syrup and it arrived in under an hour. Truly a lifesaver!"</p>
+          <strong>Rajesh K.</strong><span>Pune</span>
+        </div>
+        <div class="testimonial-card">
+          <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=80&h=80&q=85&auto=format&fit=crop&crop=face" alt="Sneha T." class="testimonial-avatar"/>
+          <div class="stars">★★★★★</div>
+          <p>"Best prices for Horlicks and baby diapers compared to all other apps. Plus the medicines are always genuine — I trust PharmaPlus completely."</p>
+          <strong>Sneha T.</strong><span>Bangalore</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Why PharmaPlus ─────────────────────────────────────────── -->
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title" style="text-align:center">Why 50,000+ Families Trust Us</h2>
+      <div class="features-grid">
+        <div class="feature-card"><div class="feature-icon" style="background:#e0f2f1"><i class="fas fa-shield-alt" style="color:#00897b"></i></div><h3>100% Genuine Products</h3><p>Every medicine sourced directly from authorized distributors with full batch verification</p></div>
+        <div class="feature-card"><div class="feature-icon" style="background:#e3f2fd"><i class="fas fa-truck" style="color:#1565c0"></i></div><h3>60-Minute Delivery</h3><p>Emergency medicines, baby care, or daily essentials — all delivered in under an hour</p></div>
+        <div class="feature-card"><div class="feature-icon" style="background:#f3e5f5"><i class="fas fa-user-md" style="color:#6a1b9a"></i></div><h3>Pharmacist on Call</h3><p>Licensed pharmacists available 24/7 for advice, drug interactions and dosage guidance</p></div>
+        <div class="feature-card"><div class="feature-icon" style="background:#fff3e0"><i class="fas fa-rupee-sign" style="color:#e65100"></i></div><h3>Lowest Prices Guaranteed</h3><p>Up to 30% off on branded medicines plus exclusive deals on daily essentials</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Pharmacist Team ─────────────────────────────────────────── -->
+  <section class="section bg-light">
+    <div class="container">
+      <h2 class="section-title" style="text-align:center">Meet Our Expert Pharmacists</h2>
+      <p style="text-align:center;color:var(--text-light);margin-bottom:40px">Our licensed professionals ensure every order is accurate and safe for you</p>
+      <div class="team-grid">
+        <div class="team-card">
+          <img src="https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=200&h=200&q=85&auto=format&fit=crop&crop=face" alt="Dr. Anil Sharma"/>
+          <h4>Dr. Anil Sharma</h4>
+          <span>Chief Pharmacist · 15 yrs exp</span>
+          <p>B.Pharm, M.Pharm · Specializes in chronic disease medication management</p>
+        </div>
+        <div class="team-card">
+          <img src="https://images.unsplash.com/photo-1651008376811-b90baee60c1f?w=200&h=200&q=85&auto=format&fit=crop&crop=face" alt="Dr. Meera Patel"/>
+          <h4>Dr. Meera Patel</h4>
+          <span>Senior Pharmacist · 10 yrs exp</span>
+          <p>Pharm.D · Expert in pediatric medications and mother & baby care</p>
+        </div>
+        <div class="team-card">
+          <img src="https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=200&h=200&q=85&auto=format&fit=crop&crop=face" alt="Dr. Suresh Nair"/>
+          <h4>Dr. Suresh Nair</h4>
+          <span>Clinical Pharmacist · 12 yrs exp</span>
+          <p>M.Pharm · Specialist in oncology and critical care medications</p>
+        </div>
+        <div class="team-card">
+          <img src="https://images.unsplash.com/photo-1559839914-17aae19cec71?w=200&h=200&q=85&auto=format&fit=crop&crop=face" alt="Dr. Kavitha Rao"/>
+          <h4>Dr. Kavitha Rao</h4>
+          <span>Wellness Advisor · 8 yrs exp</span>
+          <p>B.Pharm · Expert in nutrition, vitamins and preventive healthcare</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ═══════════════════ ESSENTIALS VIEW ══════════════════════════ -->
+<div id="view-essentials" class="view">
+  <div class="page-header">
+    <div class="container">
+      <h1>Daily Essentials</h1>
+      <p>Baby care, nutrition, health devices and more — all at the best prices</p>
+    </div>
+  </div>
+  <div class="container" style="padding-bottom:60px">
+    <div class="ess-tabs" id="essentialsPageTabs" style="margin-bottom:28px">
+      <button class="ess-tab active" onclick="showEssentialPageTab('all', this)">All Products</button>
+      <button class="ess-tab" onclick="showEssentialPageTab('Baby Care', this)"><i class="fas fa-baby"></i> Baby Care</button>
+      <button class="ess-tab" onclick="showEssentialPageTab('Nutrition', this)"><i class="fas fa-dumbbell"></i> Nutrition</button>
+      <button class="ess-tab" onclick="showEssentialPageTab('Medical Devices', this)"><i class="fas fa-heartbeat"></i> Medical Devices</button>
+      <button class="ess-tab" onclick="showEssentialPageTab('Personal Care', this)"><i class="fas fa-hand-sparkles"></i> Personal Care</button>
+      <button class="ess-tab" onclick="showEssentialPageTab('Food & Drinks', this)"><i class="fas fa-mug-hot"></i> Food & Drinks</button>
+    </div>
+    <div class="essentials-grid-full" id="essentialsPageGrid"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════ MEDICINES VIEW ═══════════════════════════ -->
+<div id="view-medicines" class="view">
+  <div class="page-header"><div class="container"><h1>All Medicines</h1><p>Search from 500+ verified medicines at the best prices</p></div></div>
+  <div class="container shop-layout">
+    <aside class="filters-panel">
+      <h3><i class="fas fa-sliders-h"></i> Filters</h3>
+      <div class="filter-group"><label>Category</label>
+        <select id="filterCategory" onchange="applyFilters()">
+          <option value="">All Categories</option>
+          <option>Tablet</option><option>Syrup</option><option>Injection</option>
+          <option>Capsule</option><option>Cream/Ointment</option><option>Drops</option>
+          <option>Inhaler</option><option>Powder</option><option>Other</option>
+        </select>
+      </div>
+      <div class="filter-group"><label>Price Range (₹)</label>
+        <div class="price-range">
+          <input type="number" id="minPrice" placeholder="Min" oninput="applyFilters()"/>
+          <span>–</span>
+          <input type="number" id="maxPrice" placeholder="Max" oninput="applyFilters()"/>
+        </div>
+      </div>
+      <div class="filter-group">
+        <label class="checkbox-label"><input type="checkbox" id="availableOnly" onchange="applyFilters()"/> In Stock Only</label>
+      </div>
+      <button class="btn-outline" onclick="clearFilters()" style="width:100%"><i class="fas fa-times"></i> Clear Filters</button>
+    </aside>
+    <div class="products-area">
+      <div class="products-toolbar">
+        <span id="medicinesCount">Loading...</span>
+        <select id="sortBy" onchange="applyFilters()">
+          <option value="">Sort By</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+          <option value="name-asc">Name A–Z</option>
+        </select>
+      </div>
+      <div class="medicines-grid" id="medicinesGrid"></div>
+      <div class="pagination" id="pagination"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ PRODUCT DETAIL VIEW ══════════════════════ -->
+<div id="view-product" class="view">
+  <div class="container" id="productDetailContainer"></div>
+</div>
+
+<!-- ═══════════════════ ESSENTIAL PRODUCT DETAIL ══════════════════ -->
+<div id="view-essential-product" class="view">
+  <div class="container" id="essentialDetailContainer"></div>
+</div>
+
+<!-- ═══════════════════ CART VIEW ════════════════════════════════ -->
+<div id="view-cart" class="view">
+  <div class="page-header"><div class="container"><h1><i class="fas fa-shopping-cart"></i> Shopping Cart</h1></div></div>
+  <div class="container cart-layout">
+    <div class="cart-items-section"><div id="cartItemsList"></div></div>
+    <div class="cart-summary">
+      <h3>Order Summary</h3>
+      <div class="summary-row"><span>Subtotal</span><span id="cartSubtotal">₹0.00</span></div>
+      <div class="summary-row"><span>Delivery</span><span class="text-green"><i class="fas fa-truck"></i> FREE</span></div>
+      <div class="summary-row total-row"><span>Total</span><span id="cartTotal">₹0.00</span></div>
+      <button class="btn-primary full-width" onclick="navigate('checkout')"><i class="fas fa-lock"></i> Secure Checkout</button>
+      <button class="btn-outline full-width" onclick="navigate('medicines')" style="margin-top:10px">Continue Shopping</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ CHECKOUT VIEW ════════════════════════════ -->
+<div id="view-checkout" class="view">
+  <div class="page-header"><div class="container"><h1><i class="fas fa-lock"></i> Checkout</h1></div></div>
+  <div class="container checkout-layout">
+    <div class="checkout-form-section">
+      <div class="form-card">
+        <h3><i class="fas fa-map-marker-alt"></i> Delivery Address</h3>
+        <div class="form-grid">
+          <div class="form-group"><label>Full Name *</label><input type="text" id="delName" placeholder="Your full name"/></div>
+          <div class="form-group"><label>Phone *</label><input type="tel" id="delPhone" placeholder="10-digit mobile"/></div>
+          <div class="form-group full-span"><label>Street Address *</label><input type="text" id="delStreet" placeholder="House no, Street, Area"/></div>
+          <div class="form-group"><label>City</label><input type="text" id="delCity" placeholder="City"/></div>
+          <div class="form-group"><label>State</label><input type="text" id="delState" placeholder="State"/></div>
+          <div class="form-group"><label>Pincode</label><input type="text" id="delPincode" placeholder="6-digit pincode"/></div>
+        </div>
+      </div>
+      <div class="form-card">
+        <h3><i class="fas fa-credit-card"></i> Payment Method</h3>
+        <div class="payment-options">
+          <label class="payment-option">
+            <input type="radio" name="payment" value="Cash on Delivery" checked/>
+            <div class="payment-card"><i class="fas fa-money-bill-wave"></i><div><strong>Cash on Delivery</strong><small>Pay when you receive</small></div></div>
+          </label>
+          <label class="payment-option">
+            <input type="radio" name="payment" value="Online Payment"/>
+            <div class="payment-card"><i class="fas fa-credit-card"></i><div><strong>Online Payment</strong><small>UPI / Card / Net banking (mock)</small></div></div>
+          </label>
+        </div>
+      </div>
+      <div class="form-group"><label>Order Notes (optional)</label><textarea id="orderNotes" rows="3" placeholder="Special instructions, landmark..."></textarea></div>
+    </div>
+    <div class="cart-summary">
+      <h3>Order Summary</h3>
+      <div id="checkoutItemsList"></div>
+      <hr style="margin:14px 0;border-color:var(--border)"/>
+      <div class="summary-row"><span>Subtotal</span><span id="checkoutSubtotal">₹0.00</span></div>
+      <div class="summary-row"><span>Delivery</span><span class="text-green">FREE</span></div>
+      <div class="summary-row total-row"><span>Total</span><span id="checkoutTotal">₹0.00</span></div>
+      <button class="btn-primary full-width" onclick="placeOrder()"><i class="fas fa-check-circle"></i> Place Order</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ ORDERS VIEW ══════════════════════════════ -->
+<div id="view-orders" class="view">
+  <div class="page-header"><div class="container"><h1><i class="fas fa-box"></i> My Orders</h1></div></div>
+  <div class="container"><div id="ordersList"></div></div>
+</div>
+
+<!-- ═══════════════════ LOGIN VIEW ═══════════════════════════════ -->
+<div id="view-login" class="view">
+  <div class="auth-container">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <svg width="40" height="40" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="8" fill="#00897b"/><path d="M16 7v18M7 16h18" stroke="white" stroke-width="3.5" stroke-linecap="round"/></svg>
+        PharmaPlus
+      </div>
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="loginTab" onclick="switchAuthTab('login')">Login</button>
+        <button class="auth-tab" id="registerTab" onclick="switchAuthTab('register')">Register</button>
+      </div>
+      <div id="loginForm">
+        <h2>Welcome Back</h2>
+        <p class="auth-subtitle">Login to manage your health orders</p>
+        <div class="form-group"><label>Phone Number</label><input type="tel" id="loginPhone" placeholder="10-digit mobile number"/></div>
+        <div class="form-group"><label>Password</label>
+          <div class="input-with-icon"><input type="password" id="loginPassword" placeholder="Enter password"/>
+          <i class="fas fa-eye toggle-pass" onclick="togglePassword('loginPassword',this)"></i></div>
+        </div>
+        <button class="btn-primary full-width" onclick="login()"><i class="fas fa-sign-in-alt"></i> Login</button>
+        <p class="auth-hint"><i class="fas fa-info-circle"></i> Admin: 9999999999 / admin123</p>
+      </div>
+      <div id="registerForm" class="hidden">
+        <h2>Create Account</h2>
+        <p class="auth-subtitle">Join 50,000+ healthy families</p>
+        <div class="form-group"><label>Full Name</label><input type="text" id="regName" placeholder="Your full name"/></div>
+        <div class="form-group"><label>Phone Number</label><input type="tel" id="regPhone" placeholder="10-digit mobile"/></div>
+        <div class="form-group"><label>Email (optional)</label><input type="email" id="regEmail" placeholder="your@email.com"/></div>
+        <div class="form-group"><label>Password</label>
+          <div class="input-with-icon"><input type="password" id="regPassword" placeholder="Min 6 characters"/>
+          <i class="fas fa-eye toggle-pass" onclick="togglePassword('regPassword',this)"></i></div>
+        </div>
+        <button class="btn-primary full-width" onclick="register()"><i class="fas fa-user-plus"></i> Create Account</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ ADMIN VIEW ════════════════════════════════ -->
+<div id="view-admin" class="view">
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <div class="admin-brand">
+        <svg width="24" height="24" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="8" fill="#00897b"/><path d="M16 7v18M7 16h18" stroke="white" stroke-width="3.5" stroke-linecap="round"/></svg>
+        Admin Panel
+      </div>
+      <nav class="admin-nav">
+        <a class="admin-nav-item active" data-tab="dashboard" onclick="switchAdminTab('dashboard')"><i class="fas fa-chart-pie"></i> Dashboard</a>
+        <a class="admin-nav-item" data-tab="medicines" onclick="switchAdminTab('medicines')"><i class="fas fa-pills"></i> Medicines</a>
+        <a class="admin-nav-item" data-tab="orders" onclick="switchAdminTab('orders')"><i class="fas fa-shopping-bag"></i> Orders</a>
+        <a class="admin-nav-item" data-tab="offline" onclick="switchAdminTab('offline')"><i class="fas fa-store"></i> Offline Sale</a>
+        <a class="admin-nav-item" data-tab="users" onclick="switchAdminTab('users')"><i class="fas fa-users"></i> Users</a>
+        <a class="admin-nav-item" data-tab="lowstock" onclick="switchAdminTab('lowstock')"><i class="fas fa-exclamation-triangle"></i> Low Stock</a>
+        <a class="admin-nav-item" style="margin-top:auto;color:#ef5350" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+      </nav>
+    </aside>
+    <main class="admin-content">
+      <div id="admin-tab-dashboard" class="admin-tab active">
+        <h2>Dashboard Overview</h2>
+        <div class="stats-grid" id="statsGrid"></div>
+        <div class="admin-recent"><h3>Recent Orders</h3><div id="recentOrders"></div></div>
+      </div>
+      <div id="admin-tab-medicines" class="admin-tab">
+        <div class="tab-header">
+          <h2>Manage Medicines</h2>
+          <button class="btn-primary" onclick="openAddMedicineModal()"><i class="fas fa-plus"></i> Add Medicine</button>
+        </div>
+        <div class="admin-search"><input type="text" id="adminMedSearch" placeholder="Search medicines..." oninput="loadAdminMedicines()"/></div>
+        <div class="admin-table-wrapper">
+          <table class="admin-table" id="adminMedTable">
+            <thead><tr><th>Image</th><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="adminMedTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div id="admin-tab-orders" class="admin-tab">
+        <h2>All Orders</h2>
+        <div class="admin-filters">
+          <select id="adminOrderStatus" onchange="loadAdminOrders()"><option value="">All Status</option><option>Placed</option><option>Processing</option><option>Dispatched</option><option>Delivered</option><option>Cancelled</option></select>
+          <select id="adminOrderType" onchange="loadAdminOrders()"><option value="">All Types</option><option value="online">Online</option><option value="offline">Offline</option></select>
+        </div>
+        <div id="adminOrdersList"></div>
+      </div>
+      <div id="admin-tab-offline" class="admin-tab">
+        <h2><i class="fas fa-store"></i> Offline Sale Entry</h2>
+        <p style="color:var(--text-light);margin-bottom:20px">Record a walk-in sale — inventory updates automatically.</p>
+        <div class="offline-sale-form form-card">
+          <div class="form-grid">
+            <div class="form-group full-span"><label>Search Medicine</label>
+              <input type="text" id="offlineMedSearch" placeholder="Type medicine name..." oninput="searchOfflineMedicine(this.value)"/>
+              <div id="offlineMedResults" class="offline-results"></div>
+            </div>
+            <div class="form-group full-span" id="selectedMedInfo" style="display:none"></div>
+            <div class="form-group"><label>Customer Name</label><input type="text" id="offlineCustomerName" placeholder="Walk-in Customer"/></div>
+            <div class="form-group"><label>Customer Phone</label><input type="tel" id="offlineCustomerPhone" placeholder="Optional"/></div>
+            <div class="form-group"><label>Quantity *</label><input type="number" id="offlineQty" min="1" value="1"/></div>
+          </div>
+          <button class="btn-primary" onclick="submitOfflineSale()" id="offlineSaleBtn" disabled><i class="fas fa-check"></i> Confirm Offline Sale</button>
+        </div>
+      </div>
+      <div id="admin-tab-users" class="admin-tab">
+        <h2>Registered Users</h2>
+        <div id="adminUsersList"></div>
+      </div>
+      <div id="admin-tab-lowstock" class="admin-tab">
+        <h2><i class="fas fa-exclamation-triangle" style="color:var(--orange)"></i> Low Stock Alert</h2>
+        <div id="lowStockList"></div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ═══════════════ MEDICINE MODAL ════════════════════════════════ -->
+<div class="modal-overlay" id="medicineModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modalTitle">Add Medicine</h3>
+      <button class="modal-close" onclick="closeMedicineModal()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editMedId"/>
+      <div class="form-grid">
+        <div class="form-group"><label>Medicine Name *</label><input type="text" id="medName" placeholder="Brand name"/></div>
+        <div class="form-group"><label>Generic Name</label><input type="text" id="medGeneric" placeholder="Salt/generic name"/></div>
+        <div class="form-group"><label>Category *</label>
+          <select id="medCategory"><option>Tablet</option><option>Syrup</option><option>Injection</option><option>Capsule</option><option>Cream/Ointment</option><option>Drops</option><option>Inhaler</option><option>Powder</option><option>Other</option></select>
+        </div>
+        <div class="form-group"><label>Manufacturer</label><input type="text" id="medManufacturer" placeholder="Company name"/></div>
+        <div class="form-group"><label>Selling Price (₹) *</label><input type="number" id="medPrice" min="0" step="0.01"/></div>
+        <div class="form-group"><label>MRP (₹)</label><input type="number" id="medMRP" min="0" step="0.01"/></div>
+        <div class="form-group"><label>Stock Quantity *</label><input type="number" id="medStock" min="0"/></div>
+        <div class="form-group"><label>Unit</label><input type="text" id="medUnit" placeholder="Strip/Bottle/Vial" value="Strip"/></div>
+        <div class="form-group"><label>Low Stock Threshold</label><input type="number" id="medLowStock" min="0" value="10"/></div>
+        <div class="form-group"><label>Expiry Date</label><input type="date" id="medExpiry"/></div>
+        <div class="form-group full-span"><label>Description</label><textarea id="medDesc" rows="3" placeholder="Uses, dosage, side effects..."></textarea></div>
+        <div class="form-group full-span"><label>Medicine Image</label>
+          <input type="file" id="medImage" accept="image/*" onchange="previewImage(this)"/>
+          <img id="medImagePreview" class="image-preview hidden" alt="Preview"/>
+        </div>
+        <div class="form-group"><label class="checkbox-label"><input type="checkbox" id="medPrescription"/> Prescription Required</label></div>
+        <div class="form-group"><label class="checkbox-label"><input type="checkbox" id="medAvailable" checked/> Available for Sale</label></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-outline" onclick="closeMedicineModal()">Cancel</button>
+      <button class="btn-primary" onclick="saveMedicine()"><i class="fas fa-save"></i> Save Medicine</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ FOOTER ════════════════════════════════════════ -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="nav-logo" style="color:white;margin-bottom:14px">
+          <svg width="28" height="28" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="8" fill="#00897b"/><path d="M16 7v18M7 16h18" stroke="white" stroke-width="3.5" stroke-linecap="round"/></svg>
+          <span>Pharma<strong>Plus</strong></span>
+        </div>
+        <p>Your trusted healthcare partner since 2010. Serving 50,000+ families across India with genuine medicines and fast delivery.</p>
+        <div style="display:flex;gap:12px;margin-top:16px">
+          <div style="background:rgba(255,255,255,0.1);border-radius:8px;padding:8px 12px;font-size:12px"><i class="fas fa-certificate" style="color:#00897b"></i> ISO Certified</div>
+          <div style="background:rgba(255,255,255,0.1);border-radius:8px;padding:8px 12px;font-size:12px"><i class="fas fa-shield-alt" style="color:#00897b"></i> CDSCO Licensed</div>
+        </div>
+      </div>
+      <div>
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a onclick="navigate('home')">Home</a></li>
+          <li><a onclick="navigate('medicines')">Medicines</a></li>
+          <li><a onclick="navigate('essentials')">Daily Essentials</a></li>
+          <li><a onclick="navigate('cart')">Cart</a></li>
+          <li><a onclick="navigate('orders')">My Orders</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Categories</h4>
+        <ul>
+          <li><a onclick="filterByCategory('Tablet')">Tablets</a></li>
+          <li><a onclick="filterByCategory('Syrup')">Syrups</a></li>
+          <li><a onclick="filterEssentials('Baby Care')">Baby Care</a></li>
+          <li><a onclick="filterEssentials('Nutrition')">Nutrition</a></li>
+          <li><a onclick="filterEssentials('Medical Devices')">Medical Devices</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Contact Us</h4>
+        <p><i class="fas fa-phone"></i> +91 98765 43210</p>
+        <p><i class="fas fa-envelope"></i> help@pharmaplus.in</p>
+        <p><i class="fas fa-map-marker-alt"></i> 123 Health Street, Mumbai 400001</p>
+        <p><i class="fas fa-clock"></i> Open 24/7 — 365 days</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2024 PharmaPlus Pvt Ltd. All rights reserved. | Licensed Pharmacy · GSTIN: 27AAACP1234Q1Z5</p>
+    </div>
+  </div>
+</footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>
